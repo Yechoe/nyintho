@@ -1,0 +1,15 @@
+ཉིན་ཐོ།（日迹）离线版藏文 PWA 部署说明
+
+压缩包解压后包含以下 4 个核心文件：
+- index.html     主页面（已内置藏文界面与 Service Worker 注册）
+- manifest.json  应用清单（桌面名称、全屏模式、主题色）
+- sw.js          离线缓存脚本（断网也能秒开打卡）
+- icon.svg       绿色应用图标
+
+【3 分钟装到 iPhone 主屏幕】
+1. 解压本压缩包，得到 nyintho_pwa 文件夹。
+2. 打开 https://app.netlify.com/drop ，把整个 nyintho_pwa 文件夹拖进网页，等待几秒生成 HTTPS 链接。
+   （或者新建 GitHub 公开仓库，把文件夹内的所有文件上传到根目录，开启 Settings -> Pages）
+3. 用 iPhone 自带的 Safari 打开该链接，点底部「分享 -> 添加到主屏幕 -> 添加」。
+
+提示：首次打开时保持联网，浏览器会自动完成离线缓存；之后即使断网或飞行模式也能正常打开和打卡。

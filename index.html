@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="bo" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ཉིན་ཐོ།" />
+  <meta name="theme-color" content="#10B981" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>ཉིན་ཐོ། · ཉིན་རེའི་ཐོ་འགོད།</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='100%25' stop-color='%230D9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='white' stroke-width='10' stroke-opacity='0.35'/%3E%3Cpath d='M65 92 L82 109 L118 71' fill='none' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kohinoor Tibetan"', 'Kailasa', '"Noto Sans Tibetan"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: "Kohinoor Tibetan", Kailasa, "Noto Sans Tibetan", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .safe-top { padding-top: max(12px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .check-pop { animation: checkPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes checkPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.5s ease-out;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-[#F2F2F7] dark:bg-black text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- App Shell -->
+  <div class="max-w-lg mx-auto px-4 safe-top pb-28">
+    <!-- iOS-style Top Bar -->
+    <header class="flex items-center justify-between gap-2 mb-4 pt-1">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-[12px] bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight leading-relaxed pt-0.5 pb-0.5">ཉིན་ཐོ།</h1>
+          <p id="header-date" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sound" type="button" title="སྒྲ་སྒོ་འབྱེད་/གཏན་" class="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-xs">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-theme" type="button" title="མཚོན་མདོག་བརྗེ་བ།" class="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-xs">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-open-add" type="button" aria-label="གོམས་གཤིས་གསར་པ།" class="w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm active:scale-95 transition">
+          <i data-lucide="plus" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Views -->
+    <main>
+      <!-- VIEW 1: TODAY -->
+      <section id="view-today" class="fade-in space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-xs border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="greeting-text" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+              <span id="all-done-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                🎉 ཚང་མ་འགྲུབ།
+              </span>
+            </div>
+            <div class="text-2xl font-bold tracking-tight flex items-baseline gap-1.5">
+              <span>འགྲུབ་ཟིན།</span>
+              <span id="today-done-count" class="text-emerald-600 dark:text-emerald-400">0</span>
+              <span class="text-slate-400 dark:text-slate-500 text-lg font-medium">/ <span id="today-total-count">0</span></span>
+            </div>
+            <p id="today-motivation" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+            <div class="w-full max-w-[200px] h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-2">
+              <div id="today-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+            <svg class="w-20 h-20" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-100 dark:text-slate-800"></circle>
+              <circle id="progress-ring" cx="40" cy="40" r="33" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.345" stroke-dashoffset="207.345" class="progress-ring-circle"></circle>
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#10B981" />
+                  <stop offset="100%" stop-color="#0EA5E9" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span id="today-percent" class="absolute text-sm font-bold text-slate-800 dark:text-slate-100">0%</span>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex items-center justify-between gap-2">
+          <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+          <button id="btn-toggle-hide-done" type="button" class="shrink-0 text-[11px] font-medium px-2.5 py-1.5 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition whitespace-nowrap">
+            འགྲུབ་ཟིན་སྦེད།
+          </button>
+        </div>
+
+        <!-- Habit Cards -->
+        <div id="today-habit-list" class="space-y-2.5"></div>
+
+        <div id="today-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-8 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+          <div class="text-3xl">🌱</div>
+          <p class="text-sm font-medium">ད་ལྟ་ཐོ་འགོད་བྱེད་རྒྱུའི་གོམས་གཤིས་མི་འདུག</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">གཡས་སྟེང་གི་ + མནན་ནས་གསར་བཟོ་གནང་།</p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALENDAR -->
+      <section id="view-calendar" class="hidden fade-in space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 id="cal-month-title" class="text-sm font-bold"></h2>
+            <div class="flex items-center gap-1">
+              <button id="cal-prev" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="cal-today" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded-full bg-slate-100 dark:bg-slate-800">
+                དེ་རིང་།
+              </button>
+              <button id="cal-next" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-400 mb-2">
+            <div>ཟླ།</div><div>དམར།</div><div>ལྷག</div><div>ཕུར།</div><div>སངས།</div><div>སྤེན།</div><div>ཉི།</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 id="cal-selected-title" class="text-xs font-bold"></h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">སྒོར་ཐིག་མནན་ནས་ཁ་སྐོང་ཐོ་འགོད་གནང་།</p>
+            </div>
+            <span id="cal-selected-ratio" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800"></span>
+          </div>
+          <div id="cal-selected-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: STATS -->
+      <section id="view-stats" class="hidden fade-in space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">བསྡོམས་འབོར།</div>
+            <div class="text-2xl font-bold"><span id="stat-total-checks">0</span> <span class="text-xs font-normal text-slate-400">ཐེངས།</span></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">མུ་མཐུད་མང་ཤོས།</div>
+            <div class="text-2xl font-bold text-amber-500"><span id="stat-best-streak">0</span> <span class="text-xs font-normal text-slate-400">ཉིན།</span></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">ཟླ་འདིའི་གྲུབ་ཚད།</div>
+            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400"><span id="stat-month-rate">0</span><span class="text-xs font-normal text-slate-400">%</span></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">ཚང་མ་འགྲུབ་པའི་ཉིན།</div>
+            <div class="text-2xl font-bold text-sky-500"><span id="stat-perfect-days">0</span> <span class="text-xs font-normal text-slate-400">ཉིན།</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80">
+          <h3 class="text-sm font-bold mb-3">ཉིན་ 7 རིང་གི་གྲུབ་ཚད།</h3>
+          <div class="relative h-52">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80 space-y-3">
+          <h3 class="text-sm font-bold">གོམས་གཤིས་རིམ་པ།</h3>
+          <div id="stats-leaderboard" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xs border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold">གཞི་གྲངས་ཉར་ཚགས།</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">JSON ཕྱིར་འདོན་/ནང་འཇུག</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-data" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">ཕྱིར་འདོན།</button>
+            <button id="btn-import-data" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">ནང་འཇུག</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native iOS Floating Bottom Tab Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800/80 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-3 pt-2 pb-1 px-2">
+      <button type="button" data-tab="today" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        <span>དེ་རིང་།</span>
+      </button>
+      <button type="button" data-tab="calendar" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span>ལོ་ཐོ།</span>
+      </button>
+      <button type="button" data-tab="stats" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span>བསྡོམས་རྩིས།</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Add / Edit Habit -->
+  <div id="habit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-xl p-5 safe-bottom space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold">གོམས་གཤིས་གསར་པ།</h3>
+        <button type="button" data-close-modal="habit-modal" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="habit-form" class="space-y-3.5">
+        <input type="hidden" id="habit-id" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">གོམས་གཤིས་ཀྱི་མིང་།</label>
+          <input id="habit-name" type="text" required maxlength="40" placeholder="དཔེར་ན། ཞོགས་པར་ཆུ་འཐུང་བ།" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">དབྱེ་བ།</label>
+            <select id="habit-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+              <option value="འཕྲོད་བསྟེན།">འཕྲོད་བསྟེན།</option>
+              <option value="སློབ་སྦྱོང་།">སློབ་སྦྱོང་།</option>
+              <option value="ལས་ཀ།">ལས་ཀ།</option>
+              <option value="འཚོ་བ།">འཚོ་བ།</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ཟློས་ཚད།</label>
+            <select id="habit-frequency" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+              <option value="daily">ཉིན་ལྟར།</option>
+              <option value="weekdays">ལས་ཉིན་ཁོ་ན།</option>
+              <option value="weekends">གཟའ་མཇུག་ཁོ་ན།</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">དུས་ཚོད་དང་ཟིན་བྲིས།</label>
+          <input id="habit-time" type="text" maxlength="30" placeholder="དཔེར་ན། སྐར་མ་ 30" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">མཚོན་རྟགས།</label>
+          <div id="emoji-picker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">ཚོས་གཞི།</label>
+          <div id="color-picker" class="flex flex-wrap gap-2.5"></div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-[0.99] transition">ཉར་ཚགས།</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Note -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-sm shadow-xl p-5 space-y-3.5 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="note-modal-title" class="text-sm font-bold">ཐོ་འགོད་མྱོང་ཚོར།</h3>
+        <button type="button" data-close-modal="note-modal" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <textarea id="note-input" rows="3" maxlength="200" placeholder="དེ་རིང་གི་མྱོང་ཚོར་འབྲི་རོགས..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none resize-none"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="note-modal" class="px-4 py-2 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">ཕྱིར་འཐེན།</button>
+        <button id="btn-save-note" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 text-white">ཉར་ཚགས།</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Delete -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-xs shadow-xl p-5 space-y-4 fade-in text-center">
+      <h3 class="text-sm font-bold">བསུབ་རྒྱུ་གཏན་འཁེལ་ལམ།</h3>
+      <p id="delete-modal-desc" class="text-xs text-slate-500"></p>
+      <div class="flex gap-2">
+        <button type="button" data-close-modal="delete-modal" class="flex-1 py-2.5 rounded-2xl text-xs font-medium bg-slate-100 dark:bg-slate-800">ཕྱིར་འཐེན།</button>
+        <button id="btn-confirm-delete" type="button" class="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-rose-600 text-white">བསུབ་རྒྱུ།</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-xl p-5 space-y-3.5 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="backup-modal-title" class="text-sm font-bold">JSON ཕྱིར་འདོན།</h3>
+        <button type="button" data-close-modal="backup-modal" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <textarea id="backup-textarea" rows="7" class="w-full px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="backup-modal" class="px-4 py-2 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">སྒོ་རྒྱག</button>
+        <button id="btn-backup-action" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-emerald-600 text-white">འདྲ་བཤུ།</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'nyintho_bo_habits_v1';
+    const PREFS_KEY = 'nyintho_bo_prefs_v1';
+    const CATEGORIES = ['ཚང་མ།', 'འཕྲོད་བསྟེན།', 'སློབ་སྦྱོང་།', 'ལས་ཀ།', 'འཚོ་བ།'];
+    const WEEKDAYS_BO = ['གཟའ་ཉི་མ།', 'གཟའ་ཟླ་བ།', 'གཟའ་མིག་དམར།', 'གཟའ་ལྷག་པ།', 'གཟའ་ཕུར་བུ།', 'གཟའ་པ་སངས།', 'གཟའ་སྤེན་པ།'];
+    const EMOJIS = ['💧', '📚', '🏃', '🌙', '🧘', '✍️', '🍎', '💻', '🎧', '🧹', '💊', '🎯', '🌿', '☕', '🎨', '🚶'];
+    const COLORS = [
+      { id: 'emerald', bg: 'bg-emerald-500', soft: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-600 dark:text-emerald-400' },
+      { id: 'sky',     bg: 'bg-sky-500',     soft: 'bg-sky-100 dark:bg-sky-900/40',         text: 'text-sky-600 dark:text-sky-400' },
+      { id: 'indigo',  bg: 'bg-indigo-500',  soft: 'bg-indigo-100 dark:bg-indigo-900/40',   text: 'text-indigo-600 dark:text-indigo-400' },
+      { id: 'violet',  bg: 'bg-violet-500',  soft: 'bg-violet-100 dark:bg-violet-900/40',   text: 'text-violet-600 dark:text-violet-400' },
+      { id: 'amber',   bg: 'bg-amber-500',   soft: 'bg-amber-100 dark:bg-amber-900/40',     text: 'text-amber-600 dark:text-amber-400' },
+      { id: 'rose',    bg: 'bg-rose-500',    soft: 'bg-rose-100 dark:bg-rose-900/40',       text: 'text-rose-600 dark:text-rose-400' },
+    ];
+
+    const DEFAULT_HABITS = [
+      { id: 'h-water',   name: 'ཞོགས་པར་ཆུ་དྲོན་འཐུང་བ།', icon: '💧', color: 'sky',     category: 'འཕྲོད་བསྟེན།', targetTime: '08:00 གོང་ · 500ml', frequency: 'daily', checkins: {} },
+      { id: 'h-read',    name: 'དཔེ་ཆ་ཀློག་པ།',         icon: '📚', color: 'indigo',  category: 'སློབ་སྦྱོང་།',  targetTime: 'སྐར་མ་ 30',         frequency: 'daily', checkins: {} },
+      { id: 'h-workout', name: 'ལུས་རྩལ་སྦྱོང་བ།',       icon: '🏃', color: 'emerald', category: 'འཕྲོད་བསྟེན།', targetTime: 'སྐར་མ་ 30',         frequency: 'daily', checkins: {} },
+      { id: 'h-review',  name: 'ཉིན་རེའི་བསྐྱར་ཞིབ།',    icon: '✍️', color: 'amber',   category: 'ལས་ཀ།',         targetTime: 'སྐར་མ་ 10',         frequency: 'weekdays', checkins: {} },
+      { id: 'h-sleep',   name: 'སྔ་པོར་ཉལ་བ།',          icon: '🌙', color: 'violet',  category: 'འཚོ་བ།',        targetTime: '23:00 གོང་།',        frequency: 'daily', checkins: {} },
+    ];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toDateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function parseDateKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+    function getTodayKey() { return toDateKey(new Date()); }
+    function formatDisplayDate(d) {
+      return `སྤྱི་ལོ་ ${d.getFullYear()} ཟླ་ ${d.getMonth() + 1} ཚེས་ ${d.getDate()} · ${WEEKDAYS_BO[d.getDay()]}`;
+    }
+    function getColorMeta(id) { return COLORS.find(c => c.id === id) || COLORS[0]; }
+    function isScheduledOnDate(habit, d) {
+      const day = d.getDay();
+      if (habit.frequency === 'weekdays') return day >= 1 && day <= 5;
+      if (habit.frequency === 'weekends') return day === 0 || day === 6;
+      return true;
+    }
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+    function computeCurrentStreak(habit) {
+      let streak = 0;
+      const cursor = new Date(); cursor.setHours(0, 0, 0, 0);
+      const tk = toDateKey(cursor);
+      if (isScheduledOnDate(habit, cursor) && !habit.checkins?.[tk]?.done) cursor.setDate(cursor.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        if (!isScheduledOnDate(habit, cursor)) { cursor.setDate(cursor.getDate() - 1); continue; }
+        if (habit.checkins?.[toDateKey(cursor)]?.done) { streak++; cursor.setDate(cursor.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    }
+    function computeBestStreak(habit) {
+      const keys = Object.keys(habit.checkins || {}).filter(k => habit.checkins[k]?.done).sort();
+      if (!keys.length) return 0;
+      let best = 0, cur = 0;
+      const end = parseDateKey(keys[keys.length - 1]);
+      const cursor = parseDateKey(keys[0]);
+      while (cursor <= end) {
+        if (isScheduledOnDate(habit, cursor)) {
+          if (habit.checkins[toDateKey(cursor)]?.done) { cur++; if (cur > best) best = cur; }
+          else cur = 0;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return best;
+    }
+
+    let audioCtx = null;
+    function playChime(allDone = false) {
+      if (!prefs.sound) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = allDone ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
+        notes.forEach((f, idx) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now + idx * 0.08);
+          g.gain.setValueAtTime(0.001, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    let habits = [], prefs = { theme: 'light', sound: true };
+    let activeTab = 'today', activeCategory = 'ཚང་མ།', hideDone = false;
+    let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+    let selectedDateKey = getTodayKey();
+    let formEmoji = EMOJIS[0], formColor = COLORS[0].id;
+    let pendingDeleteId = null, pendingNoteTarget = null, backupMode = 'export';
+    let trendChartInstance = null, toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        habits = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_HABITS));
+      } catch (e) { habits = JSON.parse(JSON.stringify(DEFAULT_HABITS)); }
+      try {
+        const rp = localStorage.getItem(PREFS_KEY);
+        if (rp) prefs = { ...prefs, ...JSON.parse(rp) };
+      } catch (e) {}
+    }
+    function saveHabits() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(habits)); } catch (e) {} }
+    function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.add('opacity-0'); el.classList.remove('opacity-100'); }, 2000);
+    }
+    function applyPrefs() {
+      document.documentElement.classList.toggle('dark', prefs.theme === 'dark');
+      document.getElementById('btn-theme').innerHTML = `<i data-lucide="${prefs.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      document.getElementById('btn-sound').innerHTML = `<i data-lucide="${prefs.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleCheckin(habitId, dateKey) {
+      const h = habits.find(item => item.id === habitId);
+      if (!h) return;
+      if (!h.checkins) h.checkins = {};
+      if (h.checkins[dateKey]?.done) {
+        delete h.checkins[dateKey];
+        showToast('ཐོ་འགོད་ཕྱིར་འཐེན་བྱས།');
+      } else {
+        h.checkins[dateKey] = { done: true, note: '', ts: Date.now() };
+        const isToday = dateKey === getTodayKey();
+        if (isToday) {
+          const sched = habits.filter(x => isScheduledOnDate(x, new Date()));
+          const done = sched.filter(x => x.checkins?.[dateKey]?.done).length;
+          if (sched.length > 0 && done === sched.length) {
+            playChime(true);
+            showToast('ཚང་མ་འགྲུབ་སོང་། 🎉');
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.65 } });
+          } else {
+            playChime(false);
+            showToast('ཐོ་འགོད་ལེགས་གྲུབ། ✨');
+          }
+        } else {
+          playChime(false);
+          showToast('ཁ་སྐོང་ཐོ་འགོད་ལེགས་གྲུབ།');
+        }
+      }
+      saveHabits(); renderAll();
+    }
+
+    function renderHeader() {
+      const now = new Date();
+      document.getElementById('header-date').textContent = formatDisplayDate(now);
+      const hr = now.getHours();
+      let g = 'ཕྱི་དྲོ་བདེ་ལེགས།';
+      if (hr < 6) g = 'མཚན་མོ་འཕྱི་སོང་། སྔ་ཙམ་ངལ་གསོ་གནང་།';
+      else if (hr < 11) g = 'སྔ་དྲོ་བདེ་ལེགས། ཉིན་མོ་གསར་པ་འགོ་འཛུགས།';
+      else if (hr < 14) g = 'ཉིན་གུང་བདེ་ལེགས། ཆུ་འཐུང་ནས་ངལ་གསོ་གནང་།';
+      else if (hr < 19) g = 'ཕྱི་དྲོ་བདེ་ལེགས། མུ་མཐུད་ཤུགས་རྒྱོབ།';
+      else g = 'དགོང་མོ་བདེ་ལེགས། བསྐྱར་ཞིབ་གནང་།';
+      document.getElementById('greeting-text').textContent = g;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = `tab-btn flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition ${
+          active ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
+        }`;
+      });
+      document.getElementById('view-today').classList.toggle('hidden', activeTab !== 'today');
+      document.getElementById('view-calendar').classList.toggle('hidden', activeTab !== 'calendar');
+      document.getElementById('view-stats').classList.toggle('hidden', activeTab !== 'stats');
+    }
+
+    function renderToday() {
+      const now = new Date(), tk = getTodayKey();
+      const sched = habits.filter(h => isScheduledOnDate(h, now));
+      const done = sched.filter(h => h.checkins?.[tk]?.done).length;
+      const total = sched.length, pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('today-done-count').textContent = done;
+      document.getElementById('today-total-count').textContent = total;
+      document.getElementById('today-percent').textContent = `${pct}%`;
+      document.getElementById('today-progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-ring').style.strokeDashoffset = 2 * Math.PI * 33 * (1 - pct / 100);
+      document.getElementById('all-done-badge').classList.toggle('hidden', !(total > 0 && done === total));
+      document.getElementById('today-motivation').textContent = total === 0
+        ? 'གཡས་སྟེང་གི་ + མནན་ནས་གསར་བཟོ་གནང་།'
+        : (done === total ? 'ཡག་པོ་འདུག དེ་རིང་ཚང་མ་འགྲུབ་སོང་།' : 'གཡས་ཕྱོགས་ཀྱི་སྒོར་ཐིག་མནན་ནས་ཐོ་འགོད་གནང་།');
+
+      const fw = document.getElementById('category-filters');
+      fw.innerHTML = CATEGORIES.map(cat => `<button type="button" data-cat="${cat}" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap transition ${
+        activeCategory === cat ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-800'
+      }">${cat}</button>`).join('');
+      fw.querySelectorAll('.cat-pill').forEach(b => b.addEventListener('click', () => { activeCategory = b.dataset.cat; renderToday(); }));
+
+      document.getElementById('btn-toggle-hide-done').textContent = hideDone ? 'ཚང་མ་སྟོན།' : 'འགྲུབ་ཟིན་སྦེད།';
+
+      const list = sched.filter(h => (activeCategory === 'ཚང་མ།' || h.category === activeCategory) && (!hideDone || !h.checkins?.[tk]?.done));
+      const el = document.getElementById('today-habit-list');
+      const empty = document.getElementById('today-empty-state');
+      if (!list.length) { el.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      el.innerHTML = list.map(h => {
+        const isDone = !!h.checkins?.[tk]?.done;
+        const note = h.checkins?.[tk]?.note || '';
+        const streak = computeCurrentStreak(h);
+        const c = getColorMeta(h.color);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-xs border ${isDone ? 'border-emerald-200/80 dark:border-emerald-900/60' : 'border-slate-200/60 dark:border-slate-800/80'} flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl ${c.soft} flex items-center justify-center text-xl shrink-0">${escapeHtml(h.icon)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-semibold ${isDone ? 'line-through text-slate-400' : ''}">${escapeHtml(h.name)}</span>
+                ${streak > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-semibold">🔥 ${streak}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <span class="${c.text}">${escapeHtml(h.category)}</span>${h.targetTime ? ` · ${escapeHtml(h.targetTime)}` : ''}
+                ${note ? ` · “${escapeHtml(note)}”` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${isDone ? `<button type="button" data-note-id="${h.id}" class="p-1.5 text-slate-400 hover:text-emerald-600"><i data-lucide="message-square-plus" class="w-4 h-4"></i></button>` : ''}
+              <button type="button" data-edit-id="${h.id}" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-delete-id="${h.id}" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-toggle-id="${h.id}" class="ml-0.5 w-9 h-9 rounded-full flex items-center justify-center transition active:scale-90 ${
+                isDone ? 'bg-emerald-500 text-white check-pop' : 'border-2 border-slate-300 dark:border-slate-600 text-transparent'
+              }"><i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+
+      el.querySelectorAll('[data-toggle-id]').forEach(b => b.addEventListener('click', () => toggleCheckin(b.dataset.toggleId, tk)));
+      el.querySelectorAll('[data-edit-id]').forEach(b => b.addEventListener('click', () => openHabitModal(b.dataset.editId)));
+      el.querySelectorAll('[data-delete-id]').forEach(b => b.addEventListener('click', () => openDeleteModal(b.dataset.deleteId)));
+      el.querySelectorAll('[data-note-id]').forEach(b => b.addEventListener('click', () => openNoteModal(b.dataset.noteId, tk)));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `སྤྱི་ལོ་ ${calYear} ཟླ་ ${calMonth + 1}`;
+      const grid = document.getElementById('cal-grid');
+      const offset = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+      const days = new Date(calYear, calMonth + 1, 0).getDate();
+      const tk = getTodayKey();
+      let html = '';
+      for (let i = 0; i < offset; i++) html += `<div class="h-10"></div>`;
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(calYear, calMonth, d);
+        const key = toDateKey(dt);
+        const sched = habits.filter(h => isScheduledOnDate(h, dt));
+        const done = sched.filter(h => h.checkins?.[key]?.done).length;
+        const r = sched.length ? done / sched.length : 0;
+        let bg = 'bg-slate-100/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300';
+        if (r === 1 && sched.length) bg = 'bg-emerald-600 text-white font-semibold';
+        else if (r >= 0.5) bg = 'bg-emerald-400 text-white';
+        else if (r > 0) bg = 'bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200';
+        html += `<button type="button" data-date-key="${key}" class="cal-day h-10 rounded-xl flex flex-col items-center justify-center text-xs ${bg} ${key === selectedDateKey ? 'ring-2 ring-slate-900 dark:ring-white' : ''}">
+          <span>${d}</span>${key === tk ? `<span class="w-1 h-1 rounded-full ${r >= 0.5 ? 'bg-white' : 'bg-emerald-600'} mt-0.5"></span>` : ''}
+        </button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('.cal-day').forEach(b => b.addEventListener('click', () => { selectedDateKey = b.dataset.dateKey; renderCalendar(); }));
+
+      const sdt = parseDateKey(selectedDateKey);
+      document.getElementById('cal-selected-title').textContent = formatDisplayDate(sdt);
+      const schedSel = habits.filter(h => isScheduledOnDate(h, sdt));
+      const doneSel = schedSel.filter(h => h.checkins?.[selectedDateKey]?.done).length;
+      document.getElementById('cal-selected-ratio').textContent = `${doneSel} / ${schedSel.length}`;
+      const listEl = document.getElementById('cal-selected-list');
+      listEl.innerHTML = schedSel.length ? schedSel.map(h => {
+        const isDone = !!h.checkins?.[selectedDateKey]?.done;
+        return `<div class="flex items-center justify-between py-2 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+          <div class="flex items-center gap-2 min-w-0"><span>${escapeHtml(h.icon)}</span><span class="text-sm truncate ${isDone ? 'line-through text-slate-400' : ''}">${escapeHtml(h.name)}</span></div>
+          <button type="button" data-cal-toggle="${h.id}" class="w-7 h-7 rounded-full flex items-center justify-center ${isDone ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">${isDone ? '<i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>' : ''}</button>
+        </div>`;
+      }).join('') : `<p class="text-xs text-slate-400">ཉིན་འདིར་གོམས་གཤིས་མེད།</p>`;
+      listEl.querySelectorAll('[data-cal-toggle]').forEach(b => b.addEventListener('click', () => toggleCheckin(b.dataset.calToggle, selectedDateKey)));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderStats() {
+      let totalChecks = 0, bestStreak = 0;
+      habits.forEach(h => {
+        totalChecks += Object.values(h.checkins || {}).filter(c => c?.done).length;
+        bestStreak = Math.max(bestStreak, computeBestStreak(h));
+      });
+      const now = new Date();
+      let ms = 0, md = 0, pd = 0;
+      for (let d = 1; d <= now.getDate(); d++) {
+        const dt = new Date(now.getFullYear(), now.getMonth(), d);
+        const s = habits.filter(h => isScheduledOnDate(h, dt));
+        const dn = s.filter(h => h.checkins?.[toDateKey(dt)]?.done).length;
+        ms += s.length; md += dn;
+        if (s.length && dn === s.length) pd++;
+      }
+      document.getElementById('stat-total-checks').textContent = totalChecks;
+      document.getElementById('stat-best-streak').textContent = bestStreak;
+      document.getElementById('stat-month-rate').textContent = ms ? Math.round((md / ms) * 100) : 0;
+      document.getElementById('stat-perfect-days').textContent = pd;
+
+      const labels = [], data = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date(); dt.setHours(0, 0, 0, 0); dt.setDate(dt.getDate() - i);
+        labels.push(`${dt.getMonth() + 1}/${dt.getDate()}`);
+        const s = habits.filter(h => isScheduledOnDate(h, dt));
+        const dn = s.filter(h => h.checkins?.[toDateKey(dt)]?.done).length;
+        data.push(s.length ? Math.round((dn / s.length) * 100) : 0);
+      }
+      const isDark = prefs.theme === 'dark';
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ data, backgroundColor: isDark ? 'rgba(52,211,153,0.85)' : 'rgba(16,185,129,0.85)', borderRadius: 8, maxBarThickness: 32 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: isDark ? '#94A3B8' : '#64748B', callback: v => v + '%' }, grid: { color: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)' } },
+            x: { ticks: { color: isDark ? '#94A3B8' : '#64748B' }, grid: { display: false } }
+          }
+        }
+      });
+
+      const ranked = [...habits].map(h => ({ h, cur: computeCurrentStreak(h), best: computeBestStreak(h), total: Object.values(h.checkins || {}).filter(c => c?.done).length }))
+        .sort((a, b) => b.cur - a.cur || b.total - a.total);
+      document.getElementById('stats-leaderboard').innerHTML = ranked.map((x, idx) => {
+        const c = getColorMeta(x.h.color);
+        return `<div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+          <span class="w-5 text-center text-xs font-bold ${idx < 3 ? 'text-amber-500' : 'text-slate-400'}">${idx + 1}</span>
+          <span class="text-lg">${escapeHtml(x.h.icon)}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-semibold truncate">${escapeHtml(x.h.name)}</div>
+            <div class="text-[10px] text-slate-400">བསྡོམས་ ${x.total} · མང་ཤོས་ ${x.best} ཉིན།</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c.soft} ${c.text}">🔥 ${x.cur}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader(); renderTabs(); renderToday();
+      if (activeTab === 'calendar') renderCalendar();
+      if (activeTab === 'stats') renderStats();
+    }
+
+    function openModal(id) { const e = document.getElementById(id); e.classList.remove('hidden'); e.classList.add('flex'); }
+    function closeModal(id) { const e = document.getElementById(id); e.classList.add('hidden'); e.classList.remove('flex'); }
+    function renderPickers() {
+      const ep = document.getElementById('emoji-picker');
+      ep.innerHTML = EMOJIS.map(e => `<button type="button" data-emoji="${e}" class="w-9 h-9 rounded-xl text-lg ${formEmoji === e ? 'bg-emerald-100 dark:bg-emerald-900/50 ring-2 ring-emerald-500' : 'bg-slate-100 dark:bg-slate-800'}">${e}</button>`).join('');
+      ep.querySelectorAll('[data-emoji]').forEach(b => b.addEventListener('click', () => { formEmoji = b.dataset.emoji; renderPickers(); }));
+      const cp = document.getElementById('color-picker');
+      cp.innerHTML = COLORS.map(c => `<button type="button" data-color="${c.id}" class="w-7 h-7 rounded-full ${c.bg} ${formColor === c.id ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white' : 'opacity-80'}"></button>`).join('');
+      cp.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => { formColor = b.dataset.color; renderPickers(); }));
+    }
+    function openHabitModal(editId = null) {
+      document.getElementById('habit-form').reset();
+      if (editId) {
+        const h = habits.find(x => x.id === editId); if (!h) return;
+        document.getElementById('modal-title').textContent = 'བཟོ་བཅོས།';
+        document.getElementById('habit-id').value = h.id;
+        document.getElementById('habit-name').value = h.name;
+        document.getElementById('habit-category').value = h.category;
+        document.getElementById('habit-frequency').value = h.frequency;
+        document.getElementById('habit-time').value = h.targetTime || '';
+        formEmoji = h.icon; formColor = h.color;
+      } else {
+        document.getElementById('modal-title').textContent = 'གོམས་གཤིས་གསར་པ།';
+        document.getElementById('habit-id').value = '';
+        formEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+        formColor = COLORS[Math.floor(Math.random() * COLORS.length)].id;
+      }
+      renderPickers(); openModal('habit-modal');
+    }
+    function openDeleteModal(id) {
+      const h = habits.find(x => x.id === id); if (!h) return;
+      pendingDeleteId = id;
+      document.getElementById('delete-modal-desc').textContent = h.name;
+      openModal('delete-modal');
+    }
+    function openNoteModal(habitId, dateKey) {
+      const h = habits.find(x => x.id === habitId); if (!h) return;
+      pendingNoteTarget = { habitId, dateKey };
+      document.getElementById('note-modal-title').textContent = `${h.icon} ${h.name}`;
+      document.getElementById('note-input').value = h.checkins?.[dateKey]?.note || '';
+      openModal('note-modal');
+    }
+    function openBackupModal(mode) {
+      backupMode = mode;
+      const a = document.getElementById('backup-textarea');
+      document.getElementById('backup-modal-title').textContent = mode === 'export' ? 'JSON ཕྱིར་འདོན།' : 'JSON ནང་འཇུག';
+      document.getElementById('btn-backup-action').textContent = mode === 'export' ? 'འདྲ་བཤུ།' : 'གཏན་འཁེལ།';
+      a.value = mode === 'export' ? JSON.stringify(habits, null, 2) : '';
+      a.readOnly = mode === 'export';
+      openModal('backup-modal');
+    }
+
+    function wireEvents() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderAll(); }));
+      document.getElementById('btn-open-add').addEventListener('click', () => openHabitModal());
+      document.getElementById('btn-theme').addEventListener('click', () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); applyPrefs(); if (activeTab === 'stats') renderStats(); });
+      document.getElementById('btn-sound').addEventListener('click', () => { prefs.sound = !prefs.sound; savePrefs(); applyPrefs(); });
+      document.getElementById('btn-toggle-hide-done').addEventListener('click', () => { hideDone = !hideDone; renderToday(); });
+      document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+      document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+      document.getElementById('cal-today').addEventListener('click', () => { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); selectedDateKey = toDateKey(n); renderCalendar(); });
+      document.getElementById('habit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('habit-id').value;
+        const name = document.getElementById('habit-name').value.trim(); if (!name) return;
+        const data = { name, category: document.getElementById('habit-category').value, frequency: document.getElementById('habit-frequency').value, targetTime: document.getElementById('habit-time').value.trim(), icon: formEmoji, color: formColor };
+        if (id) { const t = habits.find(x => x.id === id); if (t) Object.assign(t, data); }
+        else habits.push({ id: 'h-' + Date.now(), ...data, checkins: {} });
+        saveHabits(); closeModal('habit-modal'); renderAll(); showToast('ཉར་ཚགས་ལེགས་གྲུབ།');
+      });
+      document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+        if (pendingDeleteId) { habits = habits.filter(x => x.id !== pendingDeleteId); saveHabits(); pendingDeleteId = null; }
+        closeModal('delete-modal'); renderAll();
+      });
+      document.getElementById('btn-save-note').addEventListener('click', () => {
+        if (pendingNoteTarget) {
+          const h = habits.find(x => x.id === pendingNoteTarget.habitId);
+          if (h?.checkins?.[pendingNoteTarget.dateKey]?.done) { h.checkins[pendingNoteTarget.dateKey].note = document.getElementById('note-input').value.trim(); saveHabits(); }
+          pendingNoteTarget = null;
+        }
+        closeModal('note-modal'); renderAll();
+      });
+      document.getElementById('btn-export-data').addEventListener('click', () => openBackupModal('export'));
+      document.getElementById('btn-import-data').addEventListener('click', () => openBackupModal('import'));
+      document.getElementById('btn-backup-action').addEventListener('click', () => {
+        const a = document.getElementById('backup-textarea');
+        if (backupMode === 'export') { a.select(); try { document.execCommand('copy'); } catch (e) {} showToast('འདྲ་བཤུ་ལེགས་གྲུབ།'); }
+        else {
+          try { const p = JSON.parse(a.value); if (!Array.isArray(p)) throw new Error(); habits = p; saveHabits(); closeModal('backup-modal'); renderAll(); showToast('སླར་གསོ་ལེགས་གྲུབ།'); }
+          catch (e) { showToast('JSON རྣམ་གཞག་ནོར་འཁྲུལ་འདུག'); }
+        }
+      });
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+      ['habit-modal', 'note-modal', 'delete-modal', 'backup-modal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeModal(id); });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { loadState(); applyPrefs(); wireEvents(); renderAll(); });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
