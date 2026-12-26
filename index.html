@@ -252,16 +252,16 @@
         <input type="hidden" id="habit-id" />
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">གོམས་གཤིས་ཀྱི་མིང་།</label>
-          <input id="habit-name" type="text" required maxlength="40" placeholder="དཔེར་ན། ཞོགས་པར་ཆུ་འཐུང་བ།" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="habit-name" type="text" required maxlength="40" placeholder="དཔེར་ན། བླ་མ་མཆོད་པ།" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-500 mb-1">དབྱེ་བ།</label>
             <select id="habit-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-              <option value="འཕྲོད་བསྟེན།">འཕྲོད་བསྟེན།</option>
-              <option value="སློབ་སྦྱོང་།">སློབ་སྦྱོང་།</option>
-              <option value="ལས་ཀ།">ལས་ཀ།</option>
-              <option value="འཚོ་བ།">འཚོ་བ།</option>
+              <option value="བླ་མའི་རྣལ་འབྱོར།">བླ་མའི་རྣལ་འབྱོར།</option>
+              <option value="ཡི་དམ།">ཡི་དམ།</option>
+              <option value="འདོན་ཆ།">འདོན་ཆ།</option>
+              <option value="གཞན་དག">གཞན་དག</option>
             </select>
           </div>
           <div>
@@ -340,11 +340,11 @@
   <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'nyintho_bo_habits_v1';
+    const STORAGE_KEY = 'nyintho_bo_habits_v2';
     const PREFS_KEY = 'nyintho_bo_prefs_v1';
-    const CATEGORIES = ['ཚང་མ།', 'འཕྲོད་བསྟེན།', 'སློབ་སྦྱོང་།', 'ལས་ཀ།', 'འཚོ་བ།'];
+    const CATEGORIES = ['ཚང་མ།', 'བླ་མའི་རྣལ་འབྱོར།', 'ཡི་དམ།', 'འདོན་ཆ།', 'གཞན་དག'];
     const WEEKDAYS_BO = ['གཟའ་ཉི་མ།', 'གཟའ་ཟླ་བ།', 'གཟའ་མིག་དམར།', 'གཟའ་ལྷག་པ།', 'གཟའ་ཕུར་བུ།', 'གཟའ་པ་སངས།', 'གཟའ་སྤེན་པ།'];
-    const EMOJIS = ['💧', '📚', '🏃', '🌙', '🧘', '✍️', '🍎', '💻', '🎧', '🧹', '💊', '🎯', '🌿', '☕', '🎨', '🚶'];
+    const EMOJIS = ['🙏', '🪷', '📿', '🕯️', '📜', '🔔', '☸️', '🧘', '✨', '🌙', '☀️', '📖', '🌸', '🕊️', '🔥', '💧'];
     const COLORS = [
       { id: 'emerald', bg: 'bg-emerald-500', soft: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-600 dark:text-emerald-400' },
       { id: 'sky',     bg: 'bg-sky-500',     soft: 'bg-sky-100 dark:bg-sky-900/40',         text: 'text-sky-600 dark:text-sky-400' },
@@ -355,11 +355,14 @@
     ];
 
     const DEFAULT_HABITS = [
-      { id: 'h-water',   name: 'ཞོགས་པར་ཆུ་དྲོན་འཐུང་བ།', icon: '💧', color: 'sky',     category: 'འཕྲོད་བསྟེན།', targetTime: '08:00 གོང་ · 500ml', frequency: 'daily', checkins: {} },
-      { id: 'h-read',    name: 'དཔེ་ཆ་ཀློག་པ།',         icon: '📚', color: 'indigo',  category: 'སློབ་སྦྱོང་།',  targetTime: 'སྐར་མ་ 30',         frequency: 'daily', checkins: {} },
-      { id: 'h-workout', name: 'ལུས་རྩལ་སྦྱོང་བ།',       icon: '🏃', color: 'emerald', category: 'འཕྲོད་བསྟེན།', targetTime: 'སྐར་མ་ 30',         frequency: 'daily', checkins: {} },
-      { id: 'h-review',  name: 'ཉིན་རེའི་བསྐྱར་ཞིབ།',    icon: '✍️', color: 'amber',   category: 'ལས་ཀ།',         targetTime: 'སྐར་མ་ 10',         frequency: 'weekdays', checkins: {} },
-      { id: 'h-sleep',   name: 'སྔ་པོར་ཉལ་བ།',          icon: '🌙', color: 'violet',  category: 'འཚོ་བ།',        targetTime: '23:00 གོང་།',        frequency: 'daily', checkins: {} },
+      { id: 'p-1', name: 'བླ་མ་མཆོད་པ།',       icon: '🙏', color: 'amber',   category: 'བླ་མའི་རྣལ་འབྱོར།', targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-2', name: 'སྦྱོར་ཆོས།',          icon: '🪷', color: 'emerald', category: 'འདོན་ཆ།',           targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-3', name: 'འཇིགས་བྱེད།',         icon: '🔥', color: 'rose',    category: 'ཡི་དམ།',            targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-4', name: 'གསང་འདུས།',          icon: '☸️', color: 'indigo',  category: 'ཡི་དམ།',            targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-5', name: 'འཇམ་དཔལ་མཚན་བརྗོད།', icon: '📜', color: 'violet',  category: 'འདོན་ཆ།',           targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-6', name: 'ལྟུང་བཤགས།',         icon: '🕯️', color: 'sky',     category: 'འདོན་ཆ།',           targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-7', name: 'ཐུན་དྲུག',           icon: '📿', color: 'amber',   category: 'བླ་མའི་རྣལ་འབྱོར།', targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
+      { id: 'p-8', name: 'རྟེན་འབྲེལ་བསྟོད་པ།', icon: '🌸', color: 'emerald', category: 'འདོན་ཆ།',           targetTime: 'ཉིན་ལྟར་ཞལ་འདོན།', frequency: 'daily', checkins: {} },
     ];
 
     function pad(n) { return String(n).padStart(2, '0'); }
